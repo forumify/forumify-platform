@@ -233,6 +233,7 @@
 .thread {
     display: none;
     flex: 1;
+    min-width: 0;
 
     @include breakpoints.min-width-lg {
         display: inline-block;
@@ -270,6 +271,10 @@
     align-items: flex-start;
     gap: var(--spacing-2);
 
+    > .flex-grow {
+        min-width: 0;
+    }
+
     .message-toolbar {
         opacity: 0;
         transition: opacity 200ms;
@@ -304,4 +309,5 @@
 
 .notification {
     width: 450px;
+    overflow-wrap: anywhere;
 }
