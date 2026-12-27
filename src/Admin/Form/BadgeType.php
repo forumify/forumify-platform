@@ -15,7 +15,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @extends AbstractType<Badge>
+ * @extends AbstractType<Badge|null>
  */
 class BadgeType extends AbstractType
 {

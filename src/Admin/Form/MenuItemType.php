@@ -17,7 +17,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use function Symfony\Component\String\u;
 
 /**
- * @extends AbstractType<MenuItem>
+ * @extends AbstractType<MenuItem|null>
  */
 class MenuItemType extends AbstractType
 {

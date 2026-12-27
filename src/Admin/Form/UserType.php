@@ -17,7 +17,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @extends AbstractType<User>
+ * @extends AbstractType<User|null>
  */
 class UserType extends AbstractType
 {

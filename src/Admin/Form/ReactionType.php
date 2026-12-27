@@ -13,7 +13,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * @extends AbstractType<Reaction>
+ * @extends AbstractType<Reaction|null>
  */
 class ReactionType extends AbstractType
 {

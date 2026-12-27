@@ -62,7 +62,7 @@ class PermissionType extends AbstractType implements DataMapperInterface
 
             if (count($split) > 1) {
                 $key = $split[0];
-                if (!isset($data[$key]) || !is_array($data[$key])) {
+                if (!is_array($data[$key] ?? null)) {
                     $data[$key] = [];
                 }
                 $data[$key][] = $split[1];

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Forumify\Core\Scheduler;
 
 use DateInterval;
-use DateTime;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
@@ -34,9 +34,9 @@ class RemoveSeenNotificationsTask
             DELETE n FROM notification n
             WHERE (n.seen = 1 AND n.id NOT IN ($toKeepIds)) OR n.created_at < :minKeep
         ", [
-            'minKeep' => new DateTime()->sub(new DateInterval('P1Y')),
+            'minKeep' => new DateTimeImmutable()->sub(new DateInterval('P1Y')),
         ], [
-            'minKeep' => Types::DATETIME_MUTABLE,
+            'minKeep' => Types::DATETIME_IMMUTABLE,
         ]);
     }
 }
