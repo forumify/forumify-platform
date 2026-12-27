@@ -15,7 +15,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * @extends AbstractType<Theme>
+ * @extends AbstractType<Theme|null>
  */
 class ThemeType extends AbstractType
 {

@@ -11,7 +11,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * @extends AbstractType<OAuthClient>
+ * @extends AbstractType<OAuthClient|null>
  */
 class OAuthClientType extends AbstractType
 {

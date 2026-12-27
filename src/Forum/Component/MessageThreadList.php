@@ -42,14 +42,15 @@ class MessageThreadList extends AbstractDoctrineList
     #[LiveAction]
     public function setSelectedThread(#[LiveArg] ?int $threadId = null): void
     {
+        $this->selectedThreadId = $threadId;
+        $this->selectedThread = null;
+
         if ($threadId === null) {
-            $this->selectedThreadId = null;
-            $this->selectedThread = null;
             return;
         }
 
+        $this->getSelectedThread();
         $this->readMarkerRepository->read($this->getUser(), MessageThread::class, $threadId);
-        $this->selectedThreadId = $threadId;
     }
 
     public function canCreateThreads(): bool

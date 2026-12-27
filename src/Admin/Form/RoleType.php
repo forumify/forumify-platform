@@ -19,7 +19,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 
 /**
- * @extends AbstractType<Role>
+ * @extends AbstractType<Role|null>
  */
 class RoleType extends AbstractType
 {

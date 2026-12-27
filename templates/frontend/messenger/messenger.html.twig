@@ -4,6 +4,6 @@
     {{ component('MessageThreadList', {
         limit: 20,
         infiniteScroll: true,
-        selectedThread: initialThreadId is defined ? initialThreadId : null
+        selectedThreadId: initialThreadId ?? null
     }) }}
 {% endblock %}
