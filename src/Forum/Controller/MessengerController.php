@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Forumify\Core\Entity\User;
 use Forumify\Core\Form\UserSelectType;
 use Forumify\Core\Notification\NotificationService;
+use Forumify\Core\Repository\ReadMarkerRepository;
 use Forumify\Core\Repository\UserRepository;
 use Forumify\Core\Security\VoterAttribute;
 use Forumify\Core\Service\HTMLSanitizer;
@@ -78,10 +79,16 @@ class MessengerController extends AbstractController
     }
 
     #[Route('/{id}', '_thread')]
-    public function thread(int $id): Response
+    public function thread(MessageThread $thread, ReadMarkerRepository $readMarkerRepository): Response
     {
+        $this->denyAccessUnlessGranted(VoterAttribute::MessageThreadView->value, $thread);
+
+        /** @var User $user */
+        $user = $this->getUser();
+        $readMarkerRepository->read($user, MessageThread::class, $thread->getId());
+
         return $this->render('@Forumify/frontend/messenger/messenger.html.twig', [
-            'initialThreadId' => $id,
+            'initialThreadId' => $thread->getId(),
         ]);
     }
 
@@ -159,6 +166,8 @@ class MessengerController extends AbstractController
     #[Route('/{id}/remove-participant/{participantId}', '_remove_participant')]
     public function removeParticipant(MessageThread $thread, int $participantId): Response
     {
+        $this->denyAccessUnlessGranted(VoterAttribute::MessageThreadAddParticipant->value, $thread);
+
         $participants = $thread->getParticipants();
         /** @var User $participant */
         foreach ($participants as $key => $participant) {

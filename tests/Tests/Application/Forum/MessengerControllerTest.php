@@ -7,9 +7,11 @@ namespace Tests\Tests\Application\Forum;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Forumify\Core\Entity\User;
 use Forumify\Core\Repository\NotificationRepository;
+use Forumify\Forum\Entity\Message;
 use Forumify\Forum\Entity\MessageThread;
 use Forumify\Forum\Entity\Subscription;
 use Forumify\Forum\Notification\MessageReplyNotificationType;
+use Forumify\Forum\Repository\MessageRepository;
 use Forumify\Forum\Repository\MessageThreadRepository;
 use Forumify\Forum\Repository\SubscriptionRepository;
 use Forumify\Testing\Factories\Core\UserFactory;
@@ -151,6 +153,90 @@ class MessengerControllerTest extends WebTestCase
         self::assertNotNull($targetThread);
         $participantIds = $targetThread->getParticipants()->map(fn (User $user) => $user->getId())->toArray();
         self::assertNotContains($attacker->getId(), $participantIds);
+    }
+
+    public function testParticipantCanOpenThread(): void
+    {
+        $client = static::createClient();
+
+        $user = UserFactory::createOne();
+        $client->loginUser($user);
+        $thread = $this->saveThread('my thread', $user, UserFactory::createOne());
+
+        $message = new Message();
+        $message->setThread($thread);
+        $message->setContent('<p>Hello there</p>');
+        self::getContainer()->get(MessageRepository::class)->save($message);
+
+        $client->request('GET', "/messenger/{$thread->getId()}");
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.thread.thread-selected');
+        self::assertAnySelectorTextContains('p', 'Hello there');
+    }
+
+    public function testNonParticipantCannotOpenThread(): void
+    {
+        $client = static::createClient();
+
+        $client->loginUser(UserFactory::createOne());
+        $thread = $this->saveThread('private thread', UserFactory::createOne(), UserFactory::createOne());
+
+        $client->request('GET', "/messenger/{$thread->getId()}");
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testOpenNonExistentThread(): void
+    {
+        $client = static::createClient();
+
+        $client->loginUser(UserFactory::createOne());
+
+        $client->request('GET', '/messenger/999999999');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testGuestCannotOpenThread(): void
+    {
+        $client = static::createClient();
+        $thread = $this->saveThread('private thread', UserFactory::createOne(), UserFactory::createOne());
+
+        $client->request('GET', "/messenger/{$thread->getId()}");
+        self::assertResponseRedirects();
+    }
+
+    public function testNonParticipantCannotRemoveParticipant(): void
+    {
+        $client = static::createClient();
+
+        $participant = UserFactory::createOne();
+        $client->loginUser(UserFactory::createOne());
+        $thread = $this->saveThread('private thread', UserFactory::createOne(), $participant);
+
+        $client->request('GET', "/messenger/{$thread->getId()}/remove-participant/{$participant->getId()}");
+        self::assertResponseStatusCodeSame(403);
+
+        $thread = $this->getThreadRepository()->find($thread->getId());
+        self::assertNotNull($thread);
+        $participantIds = $thread->getParticipants()->map(fn (User $user) => $user->getId())->toArray();
+        self::assertContains($participant->getId(), $participantIds);
+    }
+
+    public function testParticipantCanRemoveParticipant(): void
+    {
+        $client = static::createClient();
+
+        $user = UserFactory::createOne();
+        $participant = UserFactory::createOne();
+        $client->loginUser($user);
+        $thread = $this->saveThread('my thread', $user, $participant);
+
+        $client->request('GET', "/messenger/{$thread->getId()}/remove-participant/{$participant->getId()}");
+        self::assertResponseRedirects("/messenger/{$thread->getId()}");
+
+        $thread = $this->getThreadRepository()->find($thread->getId());
+        self::assertNotNull($thread);
+        $participantIds = $thread->getParticipants()->map(fn (User $user) => $user->getId())->getValues();
+        self::assertSame([$user->getId()], $participantIds);
     }
 
     private function saveThread(string $title, User ...$participants): MessageThread
