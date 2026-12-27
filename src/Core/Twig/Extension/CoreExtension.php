@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Forumify\Core\Twig\Extension;
 
 use Forumify\Core\Entity\AuditableEntityInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -13,6 +14,7 @@ use Twig\TwigTest;
 /**
  * Miscellaneous utility twig filters/functions/tests/...
  */
+#[AutoconfigureTag('twig.extension', ['priority' => -1])]
 class CoreExtension extends AbstractExtension
 {
     public function getFilters(): array
